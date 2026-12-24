@@ -1,41 +1,24 @@
-/* этот скрипт использует такие имена классов:
-✦ like-icon — для svg-иконки анимированного сердца
-✦ card__like-button — для кнопки Like рядом с иконкой
-✦ card__icon-button — для кнопки, оборачивающей иконку
-✦ card__icon-button — для кнопки, оборачивающей иконку
-✦ is-liked — для обозначения состояния лайкнутой иконки в виде сердца
-✦ button__text — для обозначения текстового элемента внутри кнопки
-Если эти классы поменять в HTML, скрипт перестанет работать. Будьте аккуратны.
-*/
-
 const likeHeartArray = document.querySelectorAll('.like-icon');
 const likeButtonArray = document.querySelectorAll('.card__like-button');
 const iconButtonArray = document.querySelectorAll('.card__icon-button');
 
 iconButtonArray.forEach((iconButton, index) => {
-  iconButton.onclick = () =>
-    toggleIsLiked(likeHeartArray[index], likeButtonArray[index]);
-});
+  const heart = likeHeartArray[index];
+  const textButton = likeButtonArray[index];
+  const buttonText = textButton.querySelector('.button__text');
+  let textTimer;
 
-likeButtonArray.forEach((button, index) => {
-  button.onclick = () => toggleIsLiked(likeHeartArray[index], button);
-});
+  function toggleLike() {
+    const isLiked = heart.classList.toggle('is-liked');
+    iconButton.setAttribute('aria-pressed', String(isLiked));
 
-function toggleIsLiked(heart, button) {
-  heart.classList.toggle('is-liked');
-  setButtonText(heart, button);
-}
-
-function setButtonText(heart, button) {
-  if ([...heart.classList].includes('is-liked')) {
-    setTimeout(
-      () => (button.querySelector('.button__text').textContent = 'Unlike'),
-      500
-    );
-  } else {
-    setTimeout(
-      () => (button.querySelector('.button__text').textContent = 'Like'),
-      500
-    );
+    clearTimeout(textTimer);
+    const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 500;
+    textTimer = setTimeout(() => {
+      buttonText.textContent = isLiked ? 'Unlike' : 'Like';
+    }, delay);
   }
-}
+
+  iconButton.addEventListener('click', toggleLike);
+  textButton.addEventListener('click', toggleLike);
+});
